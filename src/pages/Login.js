@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { login as apiLogin } from "../api";
+import { login as apiLogin, getMe, setAuthToken } from "../api";
 import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
@@ -18,17 +18,9 @@ const Login = () => {
     setLoading(true);
     try {
       const result = await apiLogin(form.username, form.password);
-      const token = result.access_token;
-
-      const userRes = await fetch(
-        `${process.env.REACT_APP_API_URL || "http://localhost:8000/api"}/auth/me`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const userData = await userRes.json();
-
-      if (!userRes.ok) throw new Error(userData.detail || "Failed to get user");
-
-      loginUser(token, userData);
+      setAuthToken(result.access_token);
+      const userData = await getMe();
+      loginUser(result.access_token, userData);
 
       if (rememberMe) localStorage.setItem("remembered_user", form.username);
 

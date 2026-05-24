@@ -11,6 +11,7 @@ from schemas import (
     ReservationListResponse,
 )
 from auth import get_current_user, get_admin_user, get_attendant_or_admin
+from email_utils import send_reservation_email
 
 router = APIRouter(prefix="/api/reservations", tags=["Reservations"])
 
@@ -188,6 +189,26 @@ def create_reservation(
         joinedload(Reservation.sport),
         joinedload(Reservation.court),
     ).filter(Reservation.id == reservation.id).first()
+
+    # Send email notification
+    try:
+        send_reservation_email({
+            "id": reservation.id,
+            "sport": reservation.sport.name if reservation.sport else "N/A",
+            "court": reservation.court.name if reservation.court else "Not assigned",
+            "date": reservation.reservation_date.strftime("%Y-%m-%d") if reservation.reservation_date else "N/A",
+            "start_time": reservation.start_time.strftime("%H:%M") if reservation.start_time else "N/A",
+            "end_time": reservation.end_time.strftime("%H:%M") if reservation.end_time else "N/A",
+            "duration_hours": reservation.duration_hours,
+            "total_price": reservation.total_price,
+            "status": reservation.status,
+            "customer_name": reservation.user.full_name if reservation.user else "N/A",
+            "customer_email": reservation.user.email if reservation.user else "",
+            "customer_phone": reservation.user.phone if reservation.user else "N/A",
+            "notes": reservation.notes or "",
+        })
+    except Exception as e:
+        print(f"Email notification failed: {e}")
 
     return ReservationResponse(
         id=reservation.id,
