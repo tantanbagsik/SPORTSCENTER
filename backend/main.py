@@ -4,34 +4,36 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from contextlib import asynccontextmanager
 
 from database import engine, Base
+from config import CORS_ORIGINS
 from routes import auth, sports, reservations, admin, attendant, public
 from seed import seed_database
 
-# Create tables
-Base.metadata.create_all(bind=engine)
 
-# Seed database on startup
-seed_database()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    seed_database()
+    yield
+
 
 app = FastAPI(
     title="3D&S Sports Center API",
     description="Backend API for 3D&S Sports Center Navotas - Court Reservation System",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001", "http://127.0.0.1:3000"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include routers
 app.include_router(auth.router)
 app.include_router(sports.router)
 app.include_router(reservations.router)
@@ -52,8 +54,3 @@ def root():
         "docs": "/docs",
         "version": "1.0.0",
     }
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

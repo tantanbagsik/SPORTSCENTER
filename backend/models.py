@@ -122,6 +122,28 @@ class Payment(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class WalkInGuest(Base):
+    __tablename__ = "walk_in_guests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    guest_name = Column(String(255), nullable=False)
+    phone = Column(String(50))
+    sport_id = Column(Integer, ForeignKey("sports.id"), nullable=False)
+    court_id = Column(Integer, ForeignKey("courts.id"), nullable=True)
+    price_per_hour = Column(Float, nullable=False)
+    duration_hours = Column(Float, default=1)
+    total_price = Column(Float, nullable=False)
+    status = Column(String(20), default="active")
+    registered_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    checked_in_at = Column(DateTime(timezone=True), server_default=func.now())
+    checked_out_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    sport = relationship("Sport")
+    court = relationship("Court")
+    registrar = relationship("User")
+
+
 class Announcement(Base):
     __tablename__ = "announcements"
 
