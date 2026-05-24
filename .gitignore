@@ -38,6 +38,10 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+nul
+NUL
+NUL.*
+nul.*
 
 # Logs
 *.log
