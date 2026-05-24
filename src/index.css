@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans text-gray-800 bg-white;
+  }
+
+  ::selection {
+    @apply bg-primary text-white;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-lg font-semibold
+           hover:bg-primary-light transition-all duration-300
+           hover:shadow-lg hover:shadow-primary/30 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-white px-6 py-3 rounded-lg font-semibold
+           hover:bg-red-700 transition-all duration-300
+           hover:shadow-lg hover:shadow-secondary/30 active:scale-95;
+  }
+
+  .btn-outline {
+    @apply border-2 border-primary text-primary px-6 py-3 rounded-lg font-semibold
+           hover:bg-primary hover:text-white transition-all duration-300 active:scale-95;
+  }
+
+  .btn-accent {
+    @apply bg-accent text-white px-6 py-3 rounded-lg font-semibold
+           hover:bg-amber-600 transition-all duration-300
+           hover:shadow-lg hover:shadow-accent/30 active:scale-95;
+  }
+
+  .section-title {
+    @apply text-3xl md:text-4xl font-heading font-bold text-primary text-center mb-4;
+  }
+
+  .section-subtitle {
+    @apply text-gray-600 text-lg text-center max-w-2xl mx-auto mb-12;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300
+           overflow-hidden;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 border border-gray-300 rounded-lg
+           focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent
+           transition-all duration-200;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(rgba(26, 60, 110, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26, 60, 110, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+}
